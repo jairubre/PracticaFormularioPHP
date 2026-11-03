@@ -162,11 +162,12 @@ $total = count($resultados);
         } else {
             // Hay resultados: los mostramos en una tabla recorriendo el array con foreach
             echo "<p class='resumen'>Filtros: <strong>" . htmlspecialchars($textoFiltros) . "</strong> · ";
+            //Comprobamos si 1 resultado o varios
             echo "<strong>" . $total . "</strong> " . ($total == 1 ? "resultado" : "resultados") . "</p>";
 
             echo "<div class='tabla'><table>";
             echo "<tr><th>1.ª clave · Modo</th><th>2.ª clave · Partida</th><th>3.ª clave · Estadística</th><th>Contenido · Valor</th></tr>";
-
+            //Compara con el Array de mi php para poder ir rellenado las listas según lo que filtrase el usuario
             foreach ($resultados as $fila) {
                 echo "<tr>";
                 echo "<td>" . htmlspecialchars($fila["modo"]) . "</td>";
