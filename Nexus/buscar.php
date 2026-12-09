@@ -1,7 +1,16 @@
 <?php
+session_start();
+
+// Si no ha hecho login, fuera
+if (!isset($_SESSION['usuario'])) {
+    header("Location: ExamenLogin.php");
+    exit;
+}
+$u = $_SESSION['usuario'];
+
 /*
  * buscar.php
- * Recoge los filtros del formulario (web.html) mediante $_POST,
+ * Recoge los filtros del formulario (web.php) mediante $_POST,
  * recorre el array tridimensional $nexus y muestra las entradas que cumplen
  * todos los filtros elegidos.
  */
@@ -78,22 +87,22 @@ if ($error == "") {
                 $rellenaArray = true;   // de momento la fila vale
 
                 // Filtro 1: modo
-                if ($clave1 != "" && strtolower($modo) !== strtolower($clave1)) {
+                if ($clave1 != "" && stripos($modo, $clave1) === false) {
                     $rellenaArray = false;
                 }
 
                 // Filtro 2: partida
-                if ($clave2 != "" && strtolower($partida) !== strtolower($clave2)) {
+                if ($clave2 != "" && stripos($partida, $clave2) === false) {
                     $rellenaArray = false;
                 }
 
                 // Filtro 3: accion
-                if ($clave3 != "" && strtolower($estadistica) !== strtolower($clave3)) {
+                if ($clave3 != "" && stripos($estadistica, $clave3) === false) {
                     $rellenaArray = false;
                 }
 
                 // Filtro 4: valor
-                if ($contenido != "" && strtolower($valor) !== strtolower($contenido)) {
+                if ($contenido != "" && stripos($valor, $contenido) === false) {
                     $rellenaArray = false;
                 }
 
@@ -130,6 +139,42 @@ $textoFiltros = implode(" · ", $filtros);
 
 // count() devuelve el número de resultados encontrados
 $total = count($resultados);
+
+/* ---------- 5. PREFERENCIAS, HISTORIAL Y COOKIES ---------- */
+
+// Preferencias: las del formulario se guardan en cookies de este usuario durante 1 semana
+$orden = $_POST['orden'] ?? 'asc';
+$formato = $_POST['formato'] ?? 'minus';
+setcookie('orden_' . $u, $orden, time() + 7 * 24 * 3600);
+setcookie('formato_' . $u, $formato, time() + 7 * 24 * 3600);
+
+// Ordenar los resultados por contenido (valor)
+usort($resultados, function ($a, $b) {
+    return $a['valor'] - $b['valor'];
+});
+if ($orden == 'desc') {
+    $resultados = array_reverse($resultados);
+}
+
+// Todo en mayúsculas o minúsculas (mb_ para que la ñ de "Daño" también cambie)
+foreach ($resultados as $i => $fila) {
+    foreach ($fila as $campo => $texto) {
+        if ($formato == 'mayus') {
+            $resultados[$i][$campo] = mb_strtoupper($texto);
+        } else {
+            $resultados[$i][$campo] = mb_strtolower($texto);
+        }
+    }
+}
+
+// Si la búsqueda es válida (no vacía) se guarda en el historial, sin repetir,
+// y en la cookie de última búsqueda de este usuario durante 24 horas
+if ($error == "") {
+    if (!isset($_SESSION['historial'][$textoFiltros])) {
+        $_SESSION['historial'][$textoFiltros] = $total;
+    }
+    setcookie('ultima_' . $u, $textoFiltros, time() + 24 * 3600);
+}
 ?>
 
 <!DOCTYPE html>
@@ -181,7 +226,7 @@ $total = count($resultados);
         }
         ?>
 
-        <a class="boton" href="web.html">Nueva búsqueda</a>
+        <a class="boton" href="web.php">Nueva búsqueda</a>
     </main>
 </body>
 
