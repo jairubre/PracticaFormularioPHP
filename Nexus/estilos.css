@@ -53,6 +53,7 @@ legend { padding: 0 .5rem; font-weight: 600; }
 label.campo { display: block; font-size: .9rem; color: var(--suave); margin-bottom: .3rem; }
 
 input[type="text"],
+input[type="password"],
 select {
     width: 100%;
     padding: .65rem .8rem;
@@ -65,6 +66,7 @@ select {
 }
 
 input[type="text"]:focus,
+input[type="password"]:focus,
 select:focus,
 button:focus-visible,
 a:focus-visible {
@@ -110,3 +112,4 @@ tr:last-child td { border-bottom: none; }
 @media (max-width: 560px) {
     .trio, .cuadricula { grid-template-columns: 1fr; }
 }
+
