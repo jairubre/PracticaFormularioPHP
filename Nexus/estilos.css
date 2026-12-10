@@ -1,4 +1,7 @@
 /* Estilos de la aplicación de búsqueda de Nexus Pulse */
+/* Hoja de estilos común a todas las páginas (login, registro, buscador y panel) */
+
+/* Variables de color: se definen una vez y se usan con var(--nombre) en todo el archivo */
 :root {
     --fondo: #141a2e;
     --panel: #1f2742;
@@ -9,8 +12,10 @@
     --error: #ff7a8a;
 }
 
+/* El ancho de los elementos incluye su relleno y su borde */
 * { box-sizing: border-box; }
 
+/* Fondo oscuro, color y tipografía de toda la página */
 body {
     margin: 0;
     background: var(--fondo);
@@ -19,22 +24,27 @@ body {
     line-height: 1.5;
 }
 
+/* Contenedor central: ancho máximo de 760px y centrado */
 main {
     max-width: 760px;
     margin: 0 auto;
     padding: 2.5rem 1.25rem;
 }
 
+/* Título principal "Nexus Pulse" */
 h1 {
     font-size: 2rem;
     margin: 0 0 .25rem;
     letter-spacing: -.02em;
 }
 
+/* La palabra "Pulse" del título va en color morado */
 h1 span { color: var(--pulso); }
 
+/* Texto de introducción debajo del título */
 .intro { color: var(--suave); margin: 0 0 2rem; }
 
+/* Recuadros (paneles) que agrupan los campos de los formularios */
 fieldset {
     border: 1px solid var(--borde);
     border-radius: 10px;
@@ -43,15 +53,20 @@ fieldset {
     margin: 0 0 1.25rem;
 }
 
+/* Título de cada recuadro */
 legend { padding: 0 .5rem; font-weight: 600; }
 
+/* Texto pequeño de ayuda */
 .ayuda { color: var(--suave); font-size: .9rem; margin: 0 0 1rem; }
 
+/* Grupo de opciones (radio buttons) en fila */
 .opciones { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: 1rem; }
 .opciones label { cursor: pointer; }
 
+/* Etiquetas de los campos de texto */
 label.campo { display: block; font-size: .9rem; color: var(--suave); margin-bottom: .3rem; }
 
+/* Campos de texto, de contraseña y desplegables */
 input[type="text"],
 input[type="password"],
 select {
@@ -65,6 +80,7 @@ select {
     margin-bottom: .9rem;
 }
 
+/* Borde morado cuando un campo o botón está seleccionado */
 input[type="text"]:focus,
 input[type="password"]:focus,
 select:focus,
@@ -74,9 +90,11 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
+/* Rejillas para colocar los campos en 2 o 3 columnas */
 .cuadricula { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 1rem; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 .75rem; }
 
+/* Botones y enlaces con aspecto de botón */
 button, .boton {
     display: inline-block;
     background: var(--pulso);
@@ -94,13 +112,16 @@ button, .boton {
 .resumen { color: var(--suave); margin: 0 0 1rem; }
 .resumen strong { color: var(--texto); }
 
+/* Contenedor de la tabla: permite desplazamiento horizontal en pantallas pequeñas */
 .tabla { overflow-x: auto; margin-bottom: 1.5rem; }
 
+/* Tablas de resultados y de usuarios */
 table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }
 th, td { text-align: left; padding: .65rem .9rem; border-bottom: 1px solid var(--borde); }
 th { color: var(--suave); font-weight: 600; font-size: .9rem; }
 tr:last-child td { border-bottom: none; }
 
+/* Mensajes de aviso (por defecto con borde rojo de error) */
 .aviso {
     background: var(--panel);
     border-left: 4px solid var(--error);
@@ -109,7 +130,18 @@ tr:last-child td { border-bottom: none; }
     margin-bottom: 1.5rem;
 }
 
+/* En móviles (pantallas de menos de 560px) las rejillas pasan a una sola columna */
 @media (max-width: 560px) {
     .trio, .cuadricula { grid-template-columns: 1fr; }
 }
 
+
+/* Panel de administración */
+/* Menú del panel: botones en fila */
+.menu { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.5rem; }
+/* Aviso de éxito: mismo aviso pero con el borde verde */
+.aviso.exito { border-left-color: #4fd18b; }
+/* Enlaces "Modificar" y "Eliminar" de la tabla de usuarios */
+td a { color: var(--pulso); }
+/* Botón rojo para confirmar el borrado de un usuario */
+button.peligro { background: var(--error); }

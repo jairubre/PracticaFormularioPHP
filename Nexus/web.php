@@ -1,14 +1,29 @@
 <?php
+/*
+ * web.php
+ * ------------------------------------------------------------------
+ * Página principal del buscador de partidas de Nexus Pulse.
+ * Es la página a la que llegan los usuarios normales (rol 0) tras el login;
+ * los administradores también pueden entrar desde el panel.
+ * - Muestra el formulario de filtros, que se envía a buscar.php.
+ * - Permite elegir cómo se ven los resultados (orden y mayúsculas/minúsculas);
+ *   esas preferencias se guardan en cookies durante una semana.
+ * - Muestra el historial de búsquedas de la sesión actual.
+ * - Tiene botones para limpiar el historial y para cerrar sesión.
+ */
+
 session_start();
 
 // Si no ha hecho login, fuera
 if (!isset($_SESSION['usuario'])) {
-    header("Location: ExamenLogin.php");
+    header("Location: loginPractica.php");
     exit;
 }
+// Guardamos el nombre del usuario en una variable corta para usarla después
 $u = $_SESSION['usuario'];
 
 // Cerrar sesión
+// Se ejecuta al pulsar el botón "Cerrar sesión" (name="salir")
 if (isset($_POST['salir'])) {
     session_destroy();
     header("Location: loginPractica.php");
@@ -16,19 +31,25 @@ if (isset($_POST['salir'])) {
 }
 
 // Limpiar historial (no cierra la sesión)
+// Se ejecuta al pulsar el botón "Limpiar historial" (name="limpiar")
 if (isset($_POST['limpiar'])) {
     $_SESSION['historial'] = [];
 }
 
 // Preferencias de este usuario: si no hay cookie, valores por defecto
+// Las cookies llevan el nombre del usuario para que cada uno tenga las suyas.
+// ?? significa "si no existe, usa este valor".
 $orden = $_COOKIE['orden_' . $u] ?? 'asc';
 $formato = $_COOKIE['formato_' . $u] ?? 'minus';
 
 // Historial ordenado y en mayúsculas/minúsculas según las preferencias
+// El historial es un array: clave = texto de la búsqueda, valor = nº de resultados
 $historial = $_SESSION['historial'];
 if ($orden == 'asc') {
+    // ksort ordena por la clave (el texto de la búsqueda) de la A a la Z
     ksort($historial, SORT_STRING | SORT_FLAG_CASE);
 } else {
+    // krsort ordena por la clave de la Z a la A
     krsort($historial, SORT_STRING | SORT_FLAG_CASE);
 }
 ?>
@@ -43,12 +64,19 @@ if ($orden == 'asc') {
 <body>
 <main>
     <h1>Nexus <span>Pulse</span></h1>
+    <!-- Saludo con el nombre y el rol del usuario conectado -->
     <p class="intro">
         Hola <strong><?php echo htmlspecialchars($u); ?></strong>
-        (<?php echo $_SESSION['rol'] === 1 ? "Administrador" : "Usuario"; ?>).
+        (<?php echo $_SESSION['rol'] == 1 ? "Administrador" : "Usuario"; ?>).
         Filtra el historial de partidas escribiendo en uno o varios campos. Puedes poner la palabra completa o solo una parte.
     </p>
 
+    <!-- Solo los administradores ven el botón para volver al panel -->
+    <?php if ($_SESSION['rol'] == 1) { ?>
+        <p><a class="boton" href="admin.php">Volver al panel de administración</a></p>
+    <?php } ?>
+
+    <!-- Si en el login se encontró la cookie de la última búsqueda, se avisa -->
     <?php if (isset($_SESSION['ultima'])) { ?>
         <div class="aviso">Tu última búsqueda en una sesión anterior fue <?php echo htmlspecialchars($_SESSION['ultima']); ?></div>
     <?php } ?>
@@ -61,6 +89,9 @@ if ($orden == 'asc') {
             <p class="ayuda">Rellena un campo para buscar por una sola clave, o varios a la vez para combinarlos. Los campos vacíos no filtran. Al pulsar en un campo verás los valores disponibles.</p>
 
             <div class="cuadricula">
+                <!-- Cada campo de texto tiene un <datalist> asociado (atributo list)
+                     que sugiere los valores que existen al pulsar en él -->
+
                 <!-- 1.ª clave del array: modo de juego -->
                 <div>
                     <label class="campo" for="clave1">1.ª clave · Modo de juego</label>
@@ -119,6 +150,7 @@ if ($orden == 'asc') {
         </fieldset>
 
         <!-- Preferencias (se guardan en cookies 1 semana) -->
+        <!-- "checked" marca la opción que el usuario eligió la última vez -->
         <fieldset>
             <legend>Presentación de los resultados</legend>
             <div class="opciones">
@@ -137,11 +169,14 @@ if ($orden == 'asc') {
     <!-- Historial de búsquedas de la sesión actual -->
     <h2>Últimas búsquedas</h2>
     <?php if (empty($historial)) { ?>
+        <!-- empty() es verdadero si el historial no tiene ninguna búsqueda -->
         <p class="resumen">Todavía no has hecho ninguna búsqueda.</p>
     <?php } else { ?>
         <div class="tabla"><table>
             <tr><th>Búsqueda</th><th>Resultados</th></tr>
             <?php foreach ($historial as $busqueda => $num) {
+                // Se muestra la búsqueda en mayúsculas o minúsculas según la preferencia
+                // (mb_ para que también cambien letras como la ñ)
                 if ($formato == 'mayus') {
                     $busqueda = mb_strtoupper($busqueda);
                 } else {
@@ -152,6 +187,7 @@ if ($orden == 'asc') {
         </table></div>
     <?php } ?>
 
+    <!-- Botones para limpiar el historial o cerrar sesión (se procesan al principio de esta página) -->
     <form method="post">
         <button type="submit" name="limpiar">Limpiar historial</button>
         <button type="submit" name="salir">Cerrar sesión</button>
